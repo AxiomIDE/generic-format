@@ -1,0 +1,11 @@
+name: axiom-official/generic-format
+version: 0.1.0
+language: python
+nodes:
+    - name: Format
+      input: FormatInput
+      output: FormatOutput
+      kind: generic
+      generic_ports:
+        - input
+        - output

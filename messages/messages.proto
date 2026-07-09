@@ -1,0 +1,33 @@
+// Data contracts for axiom-official/generic-format.
+//
+// ADR-122 reference fixture: a PROPER Generic node whose ports declare real,
+// concrete, generalized fields — the opposite of the retired generic-echo,
+// whose field-less placeholder ports forced by-wire-number decoding. FormatInput
+// and FormatOutput are ordinary named messages; the Format node reads/writes
+// their fields by name like any concrete node. An Instance later maps a flow's
+// specific message (e.g. a Reviewer{name,role}) onto/from these generalized
+// {subject, body} fields via the compose-mapping engine.
+
+syntax = "proto3";
+
+package axiom_official.generic_format;
+
+// FormatInput is the generalized input shape of the Format Generic node: a
+// short subject line plus a longer body. An Instance maps its own concrete
+// input message's fields onto these two by name.
+message FormatInput {
+  // A short heading/subject the node passes through unchanged.
+  string subject = 1;
+  // The free-text body the node transforms.
+  string body = 2;
+}
+
+// FormatOutput is the generalized output shape of the Format Generic node:
+// the subject echoed back plus the transformed body. An Instance maps these
+// back onto its own concrete output message's fields by name.
+message FormatOutput {
+  // The subject, echoed back from the input unchanged.
+  string subject = 1;
+  // The transformed body: the input body prefixed with "seen: ".
+  string body = 2;
+}
