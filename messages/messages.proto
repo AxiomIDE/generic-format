@@ -35,3 +35,15 @@ message FormatOutput {
   // The subject, echoed back from the input unchanged.
   string subject = 2;
 }
+
+// Memo is a concrete, ordinary message a flow author picks as the facade when
+// configuring an Instance of the Format Generic node. Its field names match
+// Format's generalized port fields ({body, subject}) exactly, so the Instance
+// wizard's identity pre-bind resolves both ports on pick — the common,
+// happy-path way to bind a Generic node to a real message whose shape already
+// lines up. Declared alphabetically (body, subject) for the same facade-numbering
+// reason as FormatInput/FormatOutput above.
+message Memo {
+  string body = 1;
+  string subject = 2;
+}

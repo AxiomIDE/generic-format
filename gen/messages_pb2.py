@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0emessages.proto\x12\x1d\x61xiom_official.generic_format\",\n\x0b\x46ormatInput\x12\x0c\n\x04\x62ody\x18\x01 \x01(\t\x12\x0f\n\x07subject\x18\x02 \x01(\t\"-\n\x0c\x46ormatOutput\x12\x0c\n\x04\x62ody\x18\x01 \x01(\t\x12\x0f\n\x07subject\x18\x02 \x01(\tb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0emessages.proto\x12\x1d\x61xiom_official.generic_format\",\n\x0b\x46ormatInput\x12\x0c\n\x04\x62ody\x18\x01 \x01(\t\x12\x0f\n\x07subject\x18\x02 \x01(\t\"-\n\x0c\x46ormatOutput\x12\x0c\n\x04\x62ody\x18\x01 \x01(\t\x12\x0f\n\x07subject\x18\x02 \x01(\t\"%\n\x04Memo\x12\x0c\n\x04\x62ody\x18\x01 \x01(\t\x12\x0f\n\x07subject\x18\x02 \x01(\tb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,4 +35,6 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_FORMATINPUT']._serialized_end=93
   _globals['_FORMATOUTPUT']._serialized_start=95
   _globals['_FORMATOUTPUT']._serialized_end=140
+  _globals['_MEMO']._serialized_start=142
+  _globals['_MEMO']._serialized_end=179
 # @@protoc_insertion_point(module_scope)
