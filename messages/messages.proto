@@ -15,19 +15,23 @@ package axiom_official.generic_format;
 // FormatInput is the generalized input shape of the Format Generic node: a
 // short subject line plus a longer body. An Instance maps its own concrete
 // input message's fields onto these two by name.
+// Fields are declared in ALPHABETICAL order (body, then subject) on purpose:
+// a synthesized Instance facade numbers its fields by sorted name, and the
+// facade<->generic reshape aligns them by number — so the generic port's own
+// declared numbering must match that sort order to avoid a field crossover.
 message FormatInput {
-  // A short heading/subject the node passes through unchanged.
-  string subject = 1;
   // The free-text body the node transforms.
-  string body = 2;
+  string body = 1;
+  // A short heading/subject the node passes through unchanged.
+  string subject = 2;
 }
 
 // FormatOutput is the generalized output shape of the Format Generic node:
 // the subject echoed back plus the transformed body. An Instance maps these
 // back onto its own concrete output message's fields by name.
 message FormatOutput {
-  // The subject, echoed back from the input unchanged.
-  string subject = 1;
   // The transformed body: the input body prefixed with "seen: ".
-  string body = 2;
+  string body = 1;
+  // The subject, echoed back from the input unchanged.
+  string subject = 2;
 }
