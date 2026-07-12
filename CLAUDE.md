@@ -37,12 +37,12 @@ def my_node(ax: AxiomContext, input: InputMsg) -> OutputMsg:
 - **PascalCase node names** on the command line; files are snake_case (the CLI handles the file name).
 - **Commit AND push before `axiom push`** — push builds from the git **remote at HEAD**, not your working tree.
 - **Secrets via `ax.secrets.get("KEY")`**, never as node inputs; declare them in the node's `required_secrets`.
-- **Nodes can call the internet directly** — import an SDK and call out; `ax` is for platform capabilities (secrets, memory, telemetry), not a network jail.
+- **Nodes can call the internet directly** — import an SDK and call out; `ax` is for platform capabilities (secrets, telemetry), not a network jail.
 - **`axiom push` is idempotent** (overwrites the tenant-private deploy); **`axiom publish` is immutable** — bump the version to re-release.
 - **`requirements.txt` must exist** (it does — add runtime deps one per line). Generated `gen/*_pb2.py` are committed.
 
 ## AxiomContext (`ax`)
 
-`ax.log` (structured logging) · `ax.secrets.get("NAME")` · `ax.agent.memory` (persistent
-per-flow memory) · `ax.reflection.flow` (read-only graph view) · `ax.mutation.flow`
-(advanced). Do not create your own telemetry exporter — it flows through `ax`.
+`ax.log` (structured logging) · `ax.secrets.get("NAME")` · `ax.reflection.flow`
+(read-only graph view) · `ax.mutation.flow` (advanced). Do not create your own
+telemetry exporter — it flows through `ax`.

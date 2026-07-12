@@ -5,7 +5,6 @@ All platform capabilities are accessed through the ``ax`` parameter:
 
     ax.log.info("order processed", order_id="abc123")
     api_key = ax.secrets.get("OPENAI_KEY")
-    turns = await ax.agent.memory.session("s1").history.last(20)
 
 In local development (``axiom dev``) the logger writes concise plain text to
 the terminal. In production it writes JSON with trace_id, span_id, and
@@ -14,7 +13,7 @@ linkable to its distributed trace in Grafana.
 
 Use ``ax.log`` instead of ``print()`` for anything you want visible in
 production. Use ``ax.secrets`` instead of environment variables for API keys
-and connection strings. Use ``ax.agent.memory`` for durable agent memory.
+and connection strings.
 
 ADR-073 (2026-06-09): custom telemetry is available via ``ax.telemetry()`` —
 a tenant-safe buffer (``add_event`` / ``counter`` / ``histogram``). Items are
@@ -59,70 +58,13 @@ class AxiomSecrets(Protocol):
         ...
 
 
-# ADR-002 (2026-04-19): memory namespaced under AxiomAgent.
-# ax.agent.memory.session(id).history.last(20)
-
-class ConversationTurn:
-    """A single turn in a conversation session."""
-
-    id: str
-    session_id: str
-    role: str          # 'user' | 'assistant' | 'tool' | 'system'
-    content: str
-    created_at: int    # Unix milliseconds
-    tool_name: str
-    tool_call_id: str
-
-
-class MemoryEntry:
-    """A single memory entry retrieved from the memory layer."""
-
-    id: str
-    content: str
-    scope_level: str   # 'tenant' | 'flow' | 'session'
-    memory_type: str   # 'episodic' | 'semantic' | 'procedural'
-    importance: float
-    confidence: float
-    score: float       # relevance score, populated on retrieval only
-    created_at: int    # Unix milliseconds
-
-
-class AxiomSessionHistory(Protocol):
-    """Conversation history for a single session."""
-
-    async def last(self, n: int) -> List[ConversationTurn]: ...
-    async def append(self, *, role: str, content: str) -> None:
-        """Append a turn. role is 'user' | 'assistant' | 'tool' | 'system'."""
-        ...
-
-
-class AxiomSessionMemory(Protocol):
-    """Memory and conversation history scoped to a single session."""
-
-    async def search(self, query: str, limit: int = 5) -> List[MemoryEntry]: ...
-    async def write(self, content: str, importance: float = 0.5) -> str: ...
-
-    @property
-    def history(self) -> AxiomSessionHistory: ...
-
-    async def end(self) -> None:
-        """Formally close the session and trigger consolidation."""
-        ...
-
-
-class AxiomAgentMemory(Protocol):
-    """Durable memory for the agent, scoped to flow and tenant."""
-
-    def session(self, session_id: str) -> AxiomSessionMemory: ...
-    async def search(self, query: str, limit: int = 5) -> List[MemoryEntry]: ...
-    async def write(self, content: str, importance: float = 0.5) -> str: ...
-
-
-class AxiomAgent(Protocol):
-    """Agent capabilities injected into every node via AxiomContext."""
-
-    memory: AxiomAgentMemory
-
+# ADR-129 (2026-07-11): agentic memory (ax.agent's memory client) is out of scope for
+# beta and has been removed from the node SDK entirely — a shared marketplace
+# node's memory proxy stamped the deploy-time publisher tenant, letting
+# unrelated tenants composing the same node read each other's memory. Removing
+# the client surface here closes the reachable path at compile time. The
+# backend (internal/memory, proto/memory, MemoryService) is retained for
+# post-beta.
 
 # ADR-050 (2026-05-26): ax.reflection.flow.* — read-only view of the running flow.
 
@@ -286,7 +228,6 @@ class AxiomContext(Protocol):
         async def handle(ax: AxiomContext, input: MyRequest) -> MyResponse:
             ax.log.info("handling request", user_id=input.user_id)
             api_key = ax.secrets.get("OPENAI_KEY")
-            turns = await ax.agent.memory.session("s1").history.last(20)
             return MyResponse(result="ok")
     """
 
@@ -295,9 +236,6 @@ class AxiomContext(Protocol):
 
     secrets:      AxiomSecrets
     """Tenant secrets resolved by the platform. Use for API keys."""
-
-    agent:        AxiomAgent
-    """Agent capabilities — ax.agent.memory.session(id).history.last(20)."""
 
     execution_id: str
     """UUID of the current execution, injected by the platform."""
